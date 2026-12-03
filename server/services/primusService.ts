@@ -47,24 +47,35 @@ export async function createGitHubReputationAttestation(username: string, minimu
       { keyName: "githubUsername", parseType: "json", parsePath: "$.login" },
       { keyName: "minimumPublicRepositoriesMet", parseType: "json", parsePath: "$.public_repos", op: ">=", value: String(minimumRepos) }
     ]],
-    attMode: { algorithmType: "proxytls" }
+    attMode: { algorithmType: "proxytls", resultType: "plain" }
   });
 
   const attestation = attestations?.[0];
-  if (!attestation) throw new Error("Primus returned no attestation.");
+  if (!attestation?.taskId || !attestation?.reportTxHash) {
+    throw new Error("Primus did not return a complete attestation record.");
+  }
+
   const settled = await primus.verifyAndPollTaskResult({
-    taskId: attestation.taskId,
-    reportTxHash: attestation.reportTxHash
+    taskId: task.taskId,
+    reportTxHash: attestation.reportTxHash,
+    timeoutMs: 120000
   });
+
+  const matchingOnChainResult = settled.find(
+    (result) => result.taskId === task.taskId && Boolean(result.attestation)
+  );
+  if (!matchingOnChainResult) {
+    throw new Error("No matching attestation result was found on-chain.");
+  }
 
   return {
     source: "github",
     username: profile.login,
     minimumRepositories: minimumRepos,
-    taskId: attestation.taskId,
+    taskId: task.taskId,
     taskTxHash: task.taskTxHash,
     reportTxHash: attestation.reportTxHash,
-    attestationData: attestation.data,
-    onChainResult: settled
+    onChainResultFound: true,
+    onChainResultCount: settled.length
   };
 }
