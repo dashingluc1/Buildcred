@@ -15,7 +15,7 @@
     "@primuslabs/network-core-sdk": "0.1.19",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "ethers": "5.8.0",
+    "ethers": "^5.7.2",
     "express": "^4.21.2",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
@@ -30,9 +30,12 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
-    "node-gyp": "^12.4.0",
+    "node-gyp": "12.4.0",
     "tsx": "^4.19.2",
     "typescript": "~5.7.2",
     "vite": "^6.0.7"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }
