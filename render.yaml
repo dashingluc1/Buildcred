@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: buildcred
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: PRIMUS_CHAIN_ID
+        value: "84532"
+      - key: PRIMUS_RPC_URL
+        value: https://sepolia.base.org
+      - key: GITHUB_API_BASE
+        value: https://api.github.com
+      - key: PRIVATE_KEY
+        sync: false
+      - key: ADDRESS
+        sync: false
