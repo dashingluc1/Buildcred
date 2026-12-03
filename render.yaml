@@ -8,7 +8,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "22"
       - key: PRIMUS_CHAIN_ID
         value: "84532"
       - key: PRIMUS_RPC_URL
