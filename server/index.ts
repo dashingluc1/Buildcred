@@ -26,7 +26,9 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-const usernameSchema = z.string().min(1).max(39).regex(/^[a-zA-Z0-9-]+$/);\nconst proofSchema = z.object({ username: usernameSchema, minimumRepos: z.number().int().min(1).max(500) });\nconst proofAttempts = new Map<string, { count: number; resetAt: number }>();
+const usernameSchema = z.string().min(1).max(39).regex(/^[a-zA-Z0-9-]+$/);
+const proofSchema = z.object({ username: usernameSchema, minimumRepos: z.number().int().min(1).max(500) });
+const proofAttempts = new Map<string, { count: number; resetAt: number }>();
 app.get("/api/github/:username", async (req, res) => {
   const parsed = usernameSchema.safeParse(req.params.username);
   if (!parsed.success) return res.status(400).json({ error: "Enter a valid GitHub username." });
