@@ -3,7 +3,7 @@ services:
     name: buildcred
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev && npm run build
+    buildCommand: npm install --include=dev && ./node_modules/.bin/node-gyp rebuild --directory=node_modules/@primuslabs/network-core-sdk && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
