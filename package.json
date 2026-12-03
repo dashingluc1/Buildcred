@@ -8,7 +8,8 @@
     "dev:web": "vite --host 0.0.0.0",
     "dev:api": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
-    "lint": "tsc -b"
+    "lint": "tsc -b",
+    "start": "node --import tsx server/index.ts"
   },
   "dependencies": {
     "@primuslabs/network-core-sdk": "0.1.19",
