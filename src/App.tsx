@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import WalletConnect from "./components/WalletConnect";
 import { Activity, ArrowUpRight, BadgeCheck, Github, ShieldCheck, Sparkles, LockKeyhole, RefreshCw, CircleAlert, CheckCircle2, Copy, ExternalLink } from "lucide-react";
 
 type Profile = {
@@ -47,7 +48,7 @@ function App() {
       <div className="sidebar-bottom"><div className="secure-note"><LockKeyhole size={16}/><span><b>Privacy first</b><small>Your data stays yours.</small></span></div><div className="version">BUILD 0.1 · EARLY ACCESS</div></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div className="mobile-brand"><ShieldCheck size={20}/> buildcred</div><div className="breadcrumb">Workspace <span>/</span> {active}</div><div className="top-actions"><span className="status-pill"><i/> System operational</span><div className="avatar-mini">BC</div></div></header>
+      <header className="topbar"><div className="mobile-brand"><ShieldCheck size={20}/> buildcred</div><div className="breadcrumb">Workspace <span>/</span> {active}</div><div className="top-actions"><WalletConnect/><span className="status-pill"><i/> System operational</span><div className="avatar-mini">BC</div></div></header>
       <div className="content">
         <section className="welcome"><div><div className="eyebrow"><Sparkles size={14}/> CREDENTIALS THAT CARRY PROOF</div><h1>Your work speaks.<br/><em>Now prove it.</em></h1><p>Build a reputation backed by real evidence. Share what matters, keep the rest private.</p></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="hero-shield"><ShieldCheck size={52}/></div><span className="orbit-tag tag-top">VERIFIABLE</span><span className="orbit-tag tag-bottom">PRIVATE BY DESIGN</span></div></section>
         <section className="stats-grid">
