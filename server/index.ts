@@ -1,4 +1,6 @@
 import "dotenv/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import { z } from "zod";
@@ -74,6 +76,13 @@ app.post("/api/primus/github-proof", async (req, res) => {
     const message = error instanceof Error ? error.message : "Primus proof generation failed.";
     return res.status(502).json({ error: message });
   }
+});
+
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+const clientBuildDirectory = path.resolve(serverDirectory, "../dist");
+app.use(express.static(clientBuildDirectory));
+app.get("*", (_req, res) => {
+  return res.sendFile(path.join(clientBuildDirectory, "index.html"));
 });
 
 app.listen(port, "0.0.0.0", () => console.log(`BuildCred API listening on ${port}`));
