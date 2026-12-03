@@ -77,8 +77,14 @@ app.post("/api/primus/github-proof", async (req, res) => {
     return res.json({ ok: true, result });
   } catch (error) {
     console.error("[BuildCred] Primus GitHub proof failed:", error);
-    const message = error instanceof Error ? error.message : "Primus proof generation failed.";
-    return res.status(502).json({ error: message });
+    const candidate = error as { message?: unknown; code?: unknown; subCode?: unknown; name?: unknown };
+    const message = typeof candidate?.message === "string" && candidate.message.trim()
+      ? candidate.message
+      : "Primus returned an unknown error. Check the server logs using the request timestamp.";
+    const code = typeof candidate?.code === "string" || typeof candidate?.code === "number" ? String(candidate.code) : undefined;
+    const subCode = typeof candidate?.subCode === "string" ? candidate.subCode : undefined;
+    console.error("[BuildCred] Primus error details", { name: candidate?.name, code, subCode, message });
+    return res.status(502).json({ error: message, ...(code ? { code } : {}), ...(subCode ? { subCode } : {}) });
   }
 });
 
