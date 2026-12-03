@@ -51,7 +51,8 @@ app.get("/api/github/:username", async (req, res) => {
         following: u.following, createdAt: u.created_at
       }
     });
-  } catch {
+  } catch (error) {
+    console.error("[BuildCred] GitHub profile lookup failed:", error);
     return res.status(502).json({ error: "Could not reach GitHub. Check your connection and try again." });
   }
 });
@@ -70,9 +71,12 @@ app.post("/api/primus/github-proof", async (req, res) => {
   else proofAttempts.set(key, { count: attempt.count + 1, resetAt: attempt.resetAt });
 
   try {
+    console.log("[BuildCred] Starting Primus GitHub proof", { username: parsed.data.username, minimumRepos: parsed.data.minimumRepos });
     const result = await createGitHubReputationAttestation(parsed.data.username, parsed.data.minimumRepos);
+    console.log("[BuildCred] Primus GitHub proof completed", { taskId: result.taskId, reportTxHash: result.reportTxHash });
     return res.json({ ok: true, result });
   } catch (error) {
+    console.error("[BuildCred] Primus GitHub proof failed:", error);
     const message = error instanceof Error ? error.message : "Primus proof generation failed.";
     return res.status(502).json({ error: message });
   }
