@@ -17,7 +17,10 @@ function App() {
   const [error, setError] = useState("");
   const [claim, setClaim] = useState("Consistent open-source contributor");
   const [threshold, setThreshold] = useState("25");
-  const [copied, setCopied] = useState(false);\n  const [proofBusy, setProofBusy] = useState(false);\n  const [proofResult, setProofResult] = useState<Record<string, unknown> | null>(null);\n  const [proofError, setProofError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [proofBusy, setProofBusy] = useState(false);
+  const [proofResult, setProofResult] = useState<Record<string, unknown> | null>(null);
+  const [proofError, setProofError] = useState("");
 
   const joined = useMemo(() => profile ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "", [profile]);
 
@@ -35,7 +38,19 @@ function App() {
     } finally { setLoading(false); }
   }
 
-  async function generateProof() {\n    if (!profile) { setProofError("Connect a public GitHub profile first."); return; }\n    setProofBusy(true); setProofError(""); setProofResult(null);\n    try {\n      const response = await fetch("/api/primus/github-proof", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: profile.login, minimumRepos: Number(threshold) }) });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error ?? "Primus proof request failed.");\n      setProofResult(data.result as Record<string, unknown>);\n    } catch (err) { setProofError(err instanceof Error ? err.message : "Proof generation failed."); }\n    finally { setProofBusy(false); }\n  }\n\n  async function copyClaim() {
+  async function generateProof() {
+    if (!profile) { setProofError("Connect a public GitHub profile first."); return; }
+    setProofBusy(true); setProofError(""); setProofResult(null);
+    try {
+      const response = await fetch("/api/primus/github-proof", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: profile.login, minimumRepos: Number(threshold) }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Primus proof request failed.");
+      setProofResult(data.result as Record<string, unknown>);
+    } catch (err) { setProofError(err instanceof Error ? err.message : "Proof generation failed."); }
+    finally { setProofBusy(false); }
+  }
+
+  async function copyClaim() {
     const text = `BuildCred claim: ${claim}. GitHub: ${profile?.profileUrl ?? "not connected"}. Public repositories: ${profile?.publicRepos ?? "not available"}. Evidence is public profile data, not a cryptographic proof.`;
     try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { setError("Clipboard access is unavailable in this browser."); }
   }
