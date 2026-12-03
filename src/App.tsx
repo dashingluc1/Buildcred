@@ -32,7 +32,11 @@ function App() {
       const response = await fetch(`/api/github/${encodeURIComponent(username.trim())}`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Profile lookup failed.");
-      setProfile(data.profile as Profile);
+      const nextProfile = data.profile as Profile;
+      setProfile(nextProfile);
+      // Keep the default threshold achievable so users do not pay to prove an impossible claim.
+      const suggestedThreshold = Math.min(25, Math.max(1, nextProfile.publicRepos));
+      setThreshold(String(suggestedThreshold));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally { setLoading(false); }
@@ -69,7 +73,7 @@ function App() {
         <section className="stats-grid">
           <div className="stat-card"><span>CONNECTED IDENTITY</span><strong>{profile ? "01" : "00"}</strong><small>{profile ? "GitHub profile linked" : "No account connected"}</small></div>
           <div className="stat-card"><span>PUBLIC REPOSITORIES</span><strong>{profile ? profile.publicRepos : "—"}</strong><small>Fetched directly from GitHub</small></div>
-          <div className="stat-card"><span>VERIFIED PROOFS</span><strong>—</strong><small className="muted">Primus integration pending</small></div>
+          <div className="stat-card"><span>VERIFIED PROOFS</span><strong>—</strong><small className="muted">No proof generated yet</small></div>
         </section>
         <section className="work-grid">
           <div className="panel identity-panel"><div className="panel-heading"><div><div className="eyebrow">01 / SOURCE OF EVIDENCE</div><h2>Connect your work</h2></div><span className="source-icon"><Github size={19}/></span></div><p className="panel-copy">Start with a public GitHub profile. BuildCred reads public profile details directly from GitHub — no password or wallet required.</p>
