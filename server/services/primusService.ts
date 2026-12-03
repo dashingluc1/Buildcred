@@ -55,14 +55,16 @@ export async function createGitHubReputationAttestation(username: string, minimu
     throw new Error("Primus did not return a complete attestation record.");
   }
 
+  // Primus' official Base Sepolia example verifies with the taskId returned
+  // inside the attestation record, alongside its report transaction hash.
   const settled = await primus.verifyAndPollTaskResult({
-    taskId: task.taskId,
+    taskId: attestation.taskId,
     reportTxHash: attestation.reportTxHash,
     timeoutMs: 120000
   });
 
   const matchingOnChainResult = settled.find(
-    (result) => result.taskId === task.taskId && Boolean(result.attestation)
+    (result) => result.taskId === attestation.taskId && Boolean(result.attestation)
   );
   if (!matchingOnChainResult) {
     throw new Error("No matching attestation result was found on-chain.");
@@ -72,7 +74,7 @@ export async function createGitHubReputationAttestation(username: string, minimu
     source: "github",
     username: profile.login,
     minimumRepositories: minimumRepos,
-    taskId: task.taskId,
+    taskId: attestation.taskId,
     taskTxHash: task.taskTxHash,
     reportTxHash: attestation.reportTxHash,
     onChainResultFound: true,
