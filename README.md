@@ -7,10 +7,14 @@ It connects public GitHub profile evidence to a Primus zkTLS attestation flow. T
 ## Current integration
 
 - Read-only GitHub public profile lookup.
-- Server-side Primus Network Core SDK integration.
+- A credential claim for a selected minimum public-repository count.
+- Server-side Primus Network Core SDK integration using native mode.
 - Base Sepolia task submission and zkTLS attestation generation.
-- On-chain task-result polling and matching task-result check.
-- Wallet connection UI for Base Sepolia.
+- On-chain task-result polling using the task ID and report transaction hash returned by the attestation.
+- Matching task-result validation before the API reports success.
+- Base Sepolia wallet connection UI and a transaction-explorer link for returned proof results.
+
+A successful test run was recorded for GitHub account `dashingluc1` with a threshold of 5 public repositories. The API returned a matching Primus task result and report transaction hash. This is testnet evidence only; it is not a production credential or proof of campaign-point eligibility.
 
 **Testnet status:** this is an experimental integration. A successful GitHub Actions build confirms compilation only; it does not guarantee that the live Primus attestor network, RPC, or server wallet will complete a proof. Do not present a claim as verified unless the API returns a matching on-chain result.
 
@@ -47,6 +51,6 @@ Never commit `.env`, expose the private key in frontend code, or send it in chat
 
 ## Important limitations
 
-The current credential proves a public GitHub API response and a repository-count threshold. It does not prove ownership of a GitHub account, private contribution history, code quality, or professional identity. The app does not access private repositories.
+The current credential attests to a public GitHub API response and the selected repository-count condition. It does not independently prove control of the GitHub account, private contribution history, code quality, or professional identity. The app reads public profile data only. The app does not access private repositories.
 
 A successful API response and a matching task result are necessary testnet checks, not a guarantee of production readiness or campaign-point eligibility.
