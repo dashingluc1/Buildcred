@@ -15,8 +15,8 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const claim = profile ? `GitHub profile has at least ${threshold || "—"} public repositories` : "Connect a GitHub profile to define a repository-count claim.";
   const [threshold, setThreshold] = useState("25");
+  const claim = profile ? `GitHub profile has at least ${threshold || "—"} public repositories` : "Connect a GitHub profile to define a repository-count claim.";
   const [copied, setCopied] = useState(false);
   const [proofBusy, setProofBusy] = useState(false);
   const [proofResult, setProofResult] = useState<Record<string, unknown> | null>(null);
