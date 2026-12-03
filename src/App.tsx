@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Activity, ArrowUpRight, BadgeCheck, Github, ShieldCheck, Sparkles, LockKeyhole, Menu, X, RefreshCw, CircleAlert, CheckCircle2, Copy, ExternalLink } from "lucide-react";
+import { Activity, ArrowUpRight, BadgeCheck, Github, ShieldCheck, Sparkles, LockKeyhole, RefreshCw, CircleAlert, CheckCircle2, Copy, ExternalLink } from "lucide-react";
 
 type Profile = {
   login: string; name: string | null; avatarUrl: string; bio: string | null;
