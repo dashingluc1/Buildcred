@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { z } from "zod";
+import { createGitHubReputationAttestation } from "./services/primusService.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 8787);
@@ -25,7 +26,7 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-const usernameSchema = z.string().min(1).max(39).regex(/^[a-zA-Z0-9-]+$/);
+const usernameSchema = z.string().min(1).max(39).regex(/^[a-zA-Z0-9-]+$/);\nconst proofSchema = z.object({ username: usernameSchema, minimumRepos: z.number().int().min(1).max(500) });\nconst proofAttempts = new Map<string, { count: number; resetAt: number }>();
 app.get("/api/github/:username", async (req, res) => {
   const parsed = usernameSchema.safeParse(req.params.username);
   if (!parsed.success) return res.status(400).json({ error: "Enter a valid GitHub username." });
@@ -48,6 +49,28 @@ app.get("/api/github/:username", async (req, res) => {
     });
   } catch {
     return res.status(502).json({ error: "Could not reach GitHub. Check your connection and try again." });
+  }
+});
+
+app.post("/api/primus/github-proof", async (req, res) => {
+  const parsed = proofSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Provide a valid GitHub username and repository threshold (1–500)." });
+
+  const key = req.ip ?? "unknown";
+  const now = Date.now();
+  const attempt = proofAttempts.get(key);
+  if (attempt && attempt.resetAt > now && attempt.count >= 2) {
+    return res.status(429).json({ error: "Proof limit reached. Try again in one hour." });
+  }
+  if (!attempt || attempt.resetAt <= now) proofAttempts.set(key, { count: 1, resetAt: now + 60 * 60 * 1000 });
+  else proofAttempts.set(key, { count: attempt.count + 1, resetAt: attempt.resetAt });
+
+  try {
+    const result = await createGitHubReputationAttestation(parsed.data.username, parsed.data.minimumRepos);
+    return res.json({ ok: true, result });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Primus proof generation failed.";
+    return res.status(502).json({ error: message });
   }
 });
 
