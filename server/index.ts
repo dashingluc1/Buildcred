@@ -40,7 +40,13 @@ app.get("/api/github/:username", async (req, res) => {
       signal: AbortSignal.timeout(10000)
     });
     if (response.status === 404) return res.status(404).json({ error: "That GitHub profile was not found." });
-    if (!response.ok) {\n      const remaining = response.headers.get("x-ratelimit-remaining");\n      const reset = response.headers.get("x-ratelimit-reset");\n      console.error("[BuildCred] GitHub API response", { status: response.status, remaining, reset });\n      if (response.status === 403 || response.status === 429) return res.status(503).json({ error: "GitHub is temporarily rate-limiting profile lookups. Please try again shortly." });\n      return res.status(502).json({ error: `GitHub profile lookup failed (HTTP ${response.status}). Please try again shortly.` });\n    }
+    if (!response.ok) {
+      const remaining = response.headers.get("x-ratelimit-remaining");
+      const reset = response.headers.get("x-ratelimit-reset");
+      console.error("[BuildCred] GitHub API response", { status: response.status, remaining, reset });
+      if (response.status === 403 || response.status === 429) return res.status(503).json({ error: "GitHub is temporarily rate-limiting profile lookups. Please try again shortly." });
+      return res.status(502).json({ error: `GitHub profile lookup failed (HTTP ${response.status}). Please try again shortly.` });
+    }
     const u = await response.json() as Record<string, unknown>;
     return res.json({
       source: "github",
