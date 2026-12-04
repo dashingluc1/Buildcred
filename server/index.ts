@@ -36,11 +36,11 @@ app.get("/api/github/:username", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "Enter a valid GitHub username." });
   try {
     const response = await fetch(`${process.env.GITHUB_API_BASE ?? "https://api.github.com"}/users/${encodeURIComponent(parsed.data)}`, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "BuildCred-App" },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "BuildCred-App", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) },
       signal: AbortSignal.timeout(10000)
     });
     if (response.status === 404) return res.status(404).json({ error: "That GitHub profile was not found." });
-    if (!response.ok) return res.status(502).json({ error: "GitHub could not complete the request. Try again shortly." });
+    if (!response.ok) {\n      const remaining = response.headers.get("x-ratelimit-remaining");\n      const reset = response.headers.get("x-ratelimit-reset");\n      console.error("[BuildCred] GitHub API response", { status: response.status, remaining, reset });\n      if (response.status === 403 || response.status === 429) return res.status(503).json({ error: "GitHub is temporarily rate-limiting profile lookups. Please try again shortly." });\n      return res.status(502).json({ error: `GitHub profile lookup failed (HTTP ${response.status}). Please try again shortly.` });\n    }
     const u = await response.json() as Record<string, unknown>;
     return res.json({
       source: "github",
