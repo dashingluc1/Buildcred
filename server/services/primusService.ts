@@ -27,7 +27,7 @@ export async function createGitHubReputationAttestation(username: string, minimu
   }
 
   const response = await fetch(`${GITHUB_API}/users/${encodeURIComponent(username)}`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "BuildCred-Primus" },
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "BuildCred-Primus", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) },
     signal: AbortSignal.timeout(15000)
   });
   if (response.status === 404) throw new ProofValidationError("GitHub profile not found.");
