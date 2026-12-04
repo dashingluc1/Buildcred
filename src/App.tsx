@@ -72,7 +72,7 @@ function App() {
   const claim = profile
     ? `GitHub profile has at least ${threshold || "—"} public repositories`
     : "Connect a GitHub profile to define a repository-count claim.";
-  const validThreshold = /^\\d+$/.test(threshold) && Number(threshold) >= 1 && Number(threshold) <= 500;
+  const validThreshold = /^\d+$/.test(threshold) && Number(threshold) >= 1 && Number(threshold) <= 500;
   const thresholdMet = Boolean(profile && validThreshold && Number(threshold) <= profile.publicRepos);
   const latest = proofHistory[0] ?? null;
 
