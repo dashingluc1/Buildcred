@@ -63,7 +63,7 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(() => readProfile());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [threshold, setThreshold] = useState(() => localStorage.getItem(THRESHOLD_KEY) ?? "25");
+  const [threshold, setThreshold] = useState(() => { const saved = localStorage.getItem(THRESHOLD_KEY); return saved && Number(saved) <= 5 ? saved : "5"; });
   const [copied, setCopied] = useState(false);
   const [proofBusy, setProofBusy] = useState(false);
   const [proofResult, setProofResult] = useState<ProofRecord | null>(() => readHistory()[0] ?? null);
@@ -182,7 +182,7 @@ function App() {
 
   function clearLocalData() {
     if (!window.confirm("Clear the saved GitHub profile, threshold and all proof history from this device? This cannot be undone.")) return;
-    setProofHistory([]); setProofResult(null); setProfile(null); setUsername(""); setThreshold("25");
+    setProofHistory([]); setProofResult(null); setProfile(null); setUsername(""); setThreshold("5");
     localStorage.removeItem(HISTORY_KEY);
     localStorage.removeItem(PROFILE_KEY);
     localStorage.removeItem(THRESHOLD_KEY);
